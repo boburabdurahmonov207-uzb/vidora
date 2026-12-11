@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  handle        String         @unique
+  email         String         @unique
+  passwordHash  String
+  avatar        String?
+  bio           String         @default("")
+  createdAt     DateTime       @default(now())
+  videos        Video[]
+  comments      Comment[]
+  likes         Like[]
+  subscriptions Subscription[] @relation("UserSubscriptions")
+  subscribers   Subscription[] @relation("ChannelSubscribers")
+  watchHistory  WatchHistory[]
+}
+
+model Video {
+  id           String         @id @default(cuid())
+  title        String
+  description  String         @default("")
+  url          String
+  publicId     String?
+  thumbnail    String?
+  duration     Int            @default(0)
+  width        Int?
+  height       Int?
+  kind         VideoKind      @default(LONG)
+  category     String         @default("Boshqa")
+  views        Int            @default(0)
+  createdAt    DateTime       @default(now())
+  authorId     String
+  author       User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments     Comment[]
+  likes        Like[]
+  watchHistory WatchHistory[]
+
+  @@index([kind, createdAt])
+  @@index([authorId, createdAt])
+  @@index([category])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  text      String
+  createdAt DateTime @default(now())
+  authorId  String
+  videoId   String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, createdAt])
+}
+
+model Like {
+  userId    String
+  videoId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([userId, videoId])
+}
+
+model Subscription {
+  subscriberId String
+  channelId    String
+  createdAt    DateTime @default(now())
+  subscriber   User     @relation("UserSubscriptions", fields: [subscriberId], references: [id], onDelete: Cascade)
+  channel      User     @relation("ChannelSubscribers", fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@id([subscriberId, channelId])
+}
+
+model WatchHistory {
+  userId    String
+  videoId   String
+  watchedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([userId, videoId])
+  @@index([userId, watchedAt])
+}
+
+enum VideoKind {
+  LONG
+  SHORT
+}

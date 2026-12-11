@@ -1,0 +1,11 @@
+{
+  "name": "vidora",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@vidora/web",
+    "dev:api": "npm run dev --workspace=@vidora/api",
+    "build": "npm run build --workspace=@vidora/web",
+    "postinstall": "npm run prisma:generate --workspace=@vidora/api"
+  }
+}
